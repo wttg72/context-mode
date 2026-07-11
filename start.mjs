@@ -332,7 +332,11 @@ function cfgDir(){const e=process.env.CLAUDE_CONFIG_DIR;if(e&&e.trim()!==""){ret
 try{
   const f=resolve(cfgDir(),"plugins","installed_plugins.json");
   if(!existsSync(f))process.exit(0);
-  const cacheRoot=resolve(cfgDir(),"plugins","cache");
+  // Bound heals to the plugins dir so BOTH layouts pass: cache/ (per-version dirs)
+  // and marketplaces/<name> (github-sourced installs). The old ...,"plugins","cache")
+  // guard rejected every marketplace installPath at the startsWith() check below,
+  // silently no-op'ing cache-heal for those installs.
+  const cacheRoot=resolve(cfgDir(),"plugins");
   const ip=JSON.parse(readFileSync(f,"utf-8"));
   for(const[k,es]of Object.entries(ip.plugins||{})){
     if(k!=="context-mode@context-mode")continue;
